@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="SolarPlan: kalkulator sizing dan simulasi sistem PLTS berbasis data radiasi matahari NASA POWER." />
+  <title>SolarPlan | Kalkulator &amp; Simulasi PLTS</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/icons/icon-192.png" alt="SolarPlan" class="brand-logo" />
+        <div>
+          <h1>SolarPlan</h1>
+          <p class="tagline">Kalkulator &amp; Simulasi PLTS</p>
+        </div>
+      </div>
+      <button id="btn-install" class="btn-install" hidden>Pasang Aplikasi</button>
+    </div>
+    <nav class="tabbar" role="tablist" aria-label="Navigasi utama">
+      <button class="tab active" data-tab="sizing" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Sizing</span>
+      </button>
+      <button class="tab" data-tab="simulasi" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg>
+        <span>Simulasi</span>
+      </button>
+      <button class="tab" data-tab="tersimpan" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>Tersimpan</span>
+      </button>
+      <button class="tab" data-tab="tentang" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Info</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB SIZING -->
+    <section id="tab-sizing" class="tabpanel active">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Lokasi &amp; Radiasi</h2>
+            <p class="subhead">Ambil nilai Peak Sun Hours (PSH) bulanan dari NASA POWER atau pilih kota offline.</p>
+          </div>
+          <span id="psh-pill" class="pill pill-neutral">4,85 jam/hari</span>
+        </div>
+
+        <label class="field">
+          <span>Nama Proyek</span>
+          <input type="text" id="proyek-nama" placeholder="Contoh: PLTS Rumah 1300 VA Semarang" value="PLTS Rumah Tangga Semarang" />
+        </label>
+
+        <div class="search-bar">
+          <input type="text" id="cari-kota" placeholder="Ketik nama kota, misal Semarang" value="Semarang" aria-label="Cari kota" />
+          <button id="btn-cari-lokasi" class="btn-primary">Cek NASA</button>
+        </div>
+
+        <div class="toolbar">
+          <button id="btn-gps" class="btn-soft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+            Pakai GPS
+          </button>
+          <select id="preset-kota" class="select-inline" aria-label="Preset kota offline">
+            <option value="">Pilih kota offline...</option>
+          </select>
+        </div>
+
+        <div id="lokasi-status" class="status-line" hidden></div>
+
+        <div class="grid3 compact-top">
+          <label class="field">
+            <span>Latitude</span>
+            <input type="number" id="in-lat" step="0.0001" value="-6.9932" />
+          </label>
+          <label class="field">
+            <span>Longitude</span>
+            <input type="number" id="in-lon" step="0.0001" value="110.4203" />
+          </label>
+          <label class="field">
+            <span>PSH (jam/hari)</span>
+            <input type="number" id="in-psh" step="0.01" min="1" max="9" value="4.85" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Daftar Beban</h2>
+            <p class="subhead">Isi perangkat, daya, jumlah, dan durasi nyala per hari.</p>
+          </div>
+          <button id="btn-reset-beban" class="btn-text">Reset Preset</button>
+        </div>
+
+        <div class="search-bar">
+          <select id="pilih-beban" aria-label="Pilih preset beban"></select>
+          <button id="btn-tambah-preset" class="btn-dark">Tambah</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="tabel-beban">
+            <thead>
+              <tr>
+                <th>Perangkat</th>
+                <th class="num">Daya (W)</th>
+                <th class="num">Qty</th>
+                <th class="num">Jam</th>
+                <th class="num">Wh/hari</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="body-beban"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">Total harian (<span id="tot-peak">0 W</span> puncak)</td>
+                <td class="num" id="tot-wh">0 Wh</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <button id="btn-add-beban-manual" class="btn-soft full-sm">+ Tambah baris manual</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Konfigurasi Sistem</h2>
+            <p class="subhead">Sesuaikan topologi, tegangan DC, modul panel, dan baterai.</p>
+          </div>
+        </div>
+
+        <div class="seg-group">
+          <span class="seg-label">Mode Sistem</span>
+          <div class="segmented" data-target="p-mode">
+            <button type="button" class="seg-btn active" data-val="offgrid">Off-Grid (Baterai)</button>
+            <button type="button" class="seg-btn" data-val="ongrid">On-Grid (PLN)</button>
+          </div>
+          <input type="hidden" id="p-mode" value="offgrid" />
+        </div>
+
+        <div class="grid2">
+          <div class="seg-group">
+            <span class="seg-label">Tegangan DC</span>
+            <div class="segmented" data-target="p-vsys">
+              <button type="button" class="seg-btn" data-val="12">12 V</button>
+              <button type="button" class="seg-btn active" data-val="24">24 V</button>
+              <button type="button" class="seg-btn" data-val="48">48 V</button>
+            </div>
+            <input type="hidden" id="p-vsys" value="24" />
+          </div>
+
+          <div class="seg-group offgrid-only">
+            <span class="seg-label">Jenis Baterai</span>
+            <div class="segmented" data-target="p-bat-type">
+              <button type="button" class="seg-btn active" data-val="lifepo4">LiFePO4 (80%)</button>
+              <button type="button" class="seg-btn" data-val="vrla">VRLA (50%)</button>
+            </div>
+            <input type="hidden" id="p-bat-type" value="lifepo4" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <label class="field">
+            <span>Modul Panel (Wp)</span>
+            <select id="p-wp-modul">
+              <option value="100">100 Wp (Monocrystalline)</option>
+              <option value="200">200 Wp (Monocrystalline)</option>
+              <option value="300">300 Wp (Monocrystalline)</option>
+              <option value="450">450 Wp (Half-Cut)</option>
+              <option value="550" selected>550 Wp (Half-Cut)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Efisiensi Sistem (%)</span>
+            <input type="number" id="p-eff" min="50" max="95" value="78" />
+          </label>
+          <label class="field offgrid-only">
+            <span>Hari Otonomi (Cadangan)</span>
+            <input type="number" id="p-autonomy" min="1" max="5" step="0.5" value="1" />
+          </label>
+          <label class="field">
+            <span>Tarif PLN (Rp/kWh)</span>
+            <input type="number" id="p-tarif" min="0" step="50" value="1445" />
+          </label>
+          <label class="field">
+            <span>Margin Keamanan (%)</span>
+            <input type="number" id="p-safety" min="100" max="150" value="125" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card card-result">
+        <div class="card-head">
+          <div>
+            <h2>Rekomendasi Sistem</h2>
+            <p class="subhead">Hasil perhitungan otomatis berdasarkan beban dan data radiasi aktif.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span class="kpi-label">Panel Surya</span>
+            <strong id="k-pv-wp">0 Wp</strong>
+            <small id="k-pv-detail">-</small>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Bank Baterai</span>
+            <strong id="k-bat-ah">0 Ah</strong>
+            <small id="k-bat-detail">-</small>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Inverter Min.</span>
+            <strong id="k-inv-w">0 W</strong>
+            <small id="k-inv-detail">Pure Sine Wave</small>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">MPPT Min.</span>
+            <strong id="k-mppt-a">0 A</strong>
+            <small id="k-mppt-detail">-</small>
+          </div>
+        </div>
+
+        <div class="sum-list">
+          <div class="sum-row"><span>Energi beban harian (E<sub>load</sub>)</span><span id="r-eload">0 kWh/hari</span></div>
+          <div class="sum-row"><span>Estimasi produksi panel</span><span id="r-eprod">0 kWh/hari</span></div>
+          <div class="sum-row"><span>Estimasi investasi (CAPEX)</span><span id="r-capex">Rp 0</span></div>
+          <div class="sum-row"><span>Penghematan PLN per bulan</span><span id="r-saving">Rp 0</span></div>
+          <div class="sum-row total"><span>Perkiraan balik modal (ROI)</span><span id="r-roi">-</span></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button id="btn-simpan" class="btn-primary">Simpan Proyek</button>
+        <button id="btn-baru" class="btn-soft">Baru</button>
+        <button id="btn-export-json" class="btn-soft">Unduh JSON</button>
+        <button id="btn-cetak" class="btn-soft">Cetak PDF</button>
+      </div>
+    </section>
+
+    <!-- TAB SIMULASI -->
+    <section id="tab-simulasi" class="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Produksi Bulanan vs Beban</h2>
+            <p class="subhead" id="sim-sub-bulanan">Perbandingan produksi harian rata-rata tiap bulan (kWh/hari).</p>
+          </div>
+        </div>
+        <div id="chart-bulanan" class="chart-box"></div>
+        <div class="legend">
+          <span><i class="dot surplus"></i>Surplus</span>
+          <span><i class="dot deficit"></i>Defisit</span>
+          <span><i class="dot line-ref"></i>Target beban harian</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Profil Daya &amp; SoC Baterai 24 Jam</h2>
+            <p class="subhead">Distribusi surya 06.00 sampai 18.00 dengan proporsi beban siang 35% dan malam 65%.</p>
+          </div>
+          <span id="soc-badge" class="pill pill-ok">Aman</span>
+        </div>
+        <div id="chart-24h" class="chart-box"></div>
+        <div class="legend">
+          <span><i class="dot pv-col"></i>Daya PV (W)</span>
+          <span><i class="dot load-col"></i>Beban (W)</span>
+          <span><i class="dot soc-col"></i>SoC Baterai (%)</span>
+        </div>
+        <p id="sim-insight" class="insight-text"></p>
+      </div>
+    </section>
+
+    <!-- TAB TERSIMPAN -->
+    <section id="tab-tersimpan" class="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Proyek Tersimpan</h2>
+            <p class="subhead">Disimpan lokal di perangkat Anda dan dapat dibuka kembali kapan saja.</p>
+          </div>
+        </div>
+        <div id="daftar-tersimpan" class="saved-list">
+          <p class="empty">Belum ada proyek yang disimpan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB INFO -->
+    <section id="tab-tentang" class="tabpanel">
+      <div class="card">
+        <h2>Tentang SolarPlan</h2>
+        <p>SolarPlan membantu menghitung kebutuhan kapasitas komponen PLTS (panel surya, baterai, inverter, dan MPPT) serta menyimulasikan neraca energi bulanan dan harian berdasarkan data iradiasi matahari NASA POWER.</p>
+
+        <h3>Rumus Perhitungan</h3>
+        <div class="formula-list">
+          <div class="formula-item">
+            <strong>Energi Beban Harian</strong>
+            <code>E_load = &Sigma;(Daya &times; Qty &times; Jam) [Wh/hari]</code>
+          </div>
+          <div class="formula-item">
+            <strong>Kapasitas Panel Surya</strong>
+            <code>P_pv = E_load / (PSH &times; &eta;_sistem) [Wp]</code>
+          </div>
+          <div class="formula-item">
+            <strong>Kapasitas Baterai (Off-Grid)</strong>
+            <code>C_bat = (E_load &times; Hari_Otonomi) / (V_sys &times; DoD &times; 0,9) [Ah]</code>
+          </div>
+          <div class="formula-item">
+            <strong>Rating Inverter &amp; MPPT</strong>
+            <code>P_inv &ge; Margin &times; P_peak ; I_mppt &ge; Margin &times; (P_pv / V_sys)</code>
+          </div>
+        </div>
+
+        <h3>Teknologi</h3>
+        <ul>
+          <li>Antarmuka: HTML5, CSS3, Vanilla JavaScript, grafik SVG native (PWA offline).</li>
+          <li>Backend: Cloudflare Pages Functions (<code>/api/geocode</code> dan <code>/api/solar</code>).</li>
+          <li>Data Radiasi: NASA POWER Climatology API (<code>ALLSKY_SFC_SW_DWN</code>) dan Open-Meteo Geocoding.</li>
+          <li>Penyimpanan: Cloudflare Workers KV (cache 30 hari) dan <code>localStorage</code>.</li>
+        </ul>
+
+        <p class="muted tiny">Estimasi harga memakai acuan rata-rata komponen PLTS di Indonesia sebagai referensi awal. Versi 1.0, Tugas Besar Pemrograman Untuk Pemecahan Masalah.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/engine.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+    }
+  </script>
+</body>
+</html>
