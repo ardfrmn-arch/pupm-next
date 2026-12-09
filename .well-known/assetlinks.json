@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.pages.pupm_next.twa",
+        "sha256_cert_fingerprints": ["B7:16:43:20:49:61:0E:26:09:AC:1F:56:A8:AE:10:7C:07:D8:CA:C8:E3:09:A6:38:54:98:02:A0:A5:94:AE:F7"]
+      }
+    }]
